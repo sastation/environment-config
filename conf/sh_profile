@@ -19,7 +19,7 @@ alias zds='docker ps -a --format "table {{.Image}}\t{{.RunningFor}}\t{{.Status}}
 # functions
 zspeed() { host="$1"; curl -k -o /dev/null "https://$host" && zcurl "https://$host/speed/100MB.bin"; echo; }
 zproxy() {
-    case "$1" in
+    case "${1:-}" in
         "status"|"show"|"")
             echo "Proxy: ${http_proxy:-None}"
             ;;

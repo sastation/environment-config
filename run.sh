@@ -48,7 +48,7 @@ Apt() {
     printf "Do you want to install %s? (y/No)? " $pkg
     read opt
     case $opt in
-    y|yes)
+    y|Y|yes|YES)
       $AG install -y $pkg
     esac
     return 0
@@ -83,7 +83,7 @@ opt_zsh() {
     opt=${opt:-no}
     ozh="no"
     case $opt in
-    y|yes)
+    y|Y|yes|YES)
       ozh="yes"
       RUNZSH=no sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)"
     esac
@@ -98,19 +98,29 @@ opt_zsh() {
     # 以下步骤依赖 oh-my-zsh，未安装时跳过
     if [ "$ozh" = "yes" ]; then
       cp conf/zwang*.zsh-theme ~/.oh-my-zsh/themes/
-      str="ZSH_THEME=zwang-ys\n"
-      str=$str"#ZSH_THEME=zwang-rkj\n"
-      str=$str"#ZSH_THEME=zwang-skwp\n"
-      str=$str"#ZSH_THEME=zwang-michele\n"
-      str=$str"#ZSH_THEME=zwang-dpoggi\n"
-      sed -i "s/^ZSH_THEME=.*/$str/" ~/.zshrc
-      sed -i '/^source \$ZSH\/oh-my-zsh.sh/i\# Disable Warning\nZSH_DISABLE_COMPFIX=true' ~/.zshrc
-      sed -i '/^source \$ZSH\/oh-my-zsh.sh/i\DISABLE_AUTO_UPDATE="true"' ~/.zshrc
+      if ! grep -q '^ZSH_THEME=zwang-ys' ~/.zshrc; then
+        str="ZSH_THEME=zwang-ys\n"
+        str=$str"#ZSH_THEME=zwang-rkj\n"
+        str=$str"#ZSH_THEME=zwang-skwp\n"
+        str=$str"#ZSH_THEME=zwang-michele\n"
+        str=$str"#ZSH_THEME=zwang-dpoggi\n"
+        sed -i "s/^ZSH_THEME=.*/$str/" ~/.zshrc
+      fi
+      if ! grep -q '^ZSH_DISABLE_COMPFIX=true' ~/.zshrc; then
+        sed -i '/^source \$ZSH\/oh-my-zsh.sh/i\# Disable Warning\nZSH_DISABLE_COMPFIX=true' ~/.zshrc
+      fi
+      if ! grep -q '^DISABLE_AUTO_UPDATE="true"' ~/.zshrc; then
+        sed -i '/^source \$ZSH\/oh-my-zsh.sh/i\DISABLE_AUTO_UPDATE="true"' ~/.zshrc
+      fi
 
       # 自动建议插件
-      git clone https://github.com/zsh-users/zsh-autosuggestions ~/.oh-my-zsh/custom/plugins/zsh-autosuggestions
+      if [ ! -d ~/.oh-my-zsh/custom/plugins/zsh-autosuggestions ]; then
+        git clone https://github.com/zsh-users/zsh-autosuggestions ~/.oh-my-zsh/custom/plugins/zsh-autosuggestions
+      fi
       # 语法高亮插件
-      git clone https://github.com/zsh-users/zsh-syntax-highlighting.git ~/.oh-my-zsh/custom/plugins/zsh-syntax-highlighting
+      if [ ! -d ~/.oh-my-zsh/custom/plugins/zsh-syntax-highlighting ]; then
+        git clone https://github.com/zsh-users/zsh-syntax-highlighting.git ~/.oh-my-zsh/custom/plugins/zsh-syntax-highlighting
+      fi
       # 开启所需插件
       if grep -q '^plugins=(git)' ~/.zshrc; then
         sed -i 's/^plugins=(git)/plugins=(\
@@ -151,7 +161,7 @@ do
       printf "Do you want to run 'apt-get update && upgrade'? (y/No)? "
       read opt
       case $opt in
-      y|yes)
+      y|Y|yes|YES)
         $AG update
         $AG upgrade
       esac
@@ -187,14 +197,14 @@ do
       cp conf/sh_profile ~/.sh_profile
       Append_once "source ~${USER}/.sh_profile" ~/.bashrc
     ;;        
-    Q)
+    q|Q)
       break
     ;;
     *)
       printf 'The param [%s] is not valid, try again.\n' $opt 
     esac
  
-    MAX=`expr $MAX - 1`
+    ((MAX--))
 done
 
 exit 0
