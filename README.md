@@ -46,7 +46,7 @@ Debian/Ubuntu 系 Linux 新用户环境初始化脚本，通过交互式菜单�
   - 当前用户默认以 zsh 为主要 shell；
   - 可选安装 oh-my-zsh 框架及自定义主题（zwang-ys 等）、语法高亮插件；
   - 无论是否安装 oh-my-zsh，都注入统一的命令别名与自定义函数（见 conf/sh_profile）。
-- 实现：安装 zsh；询问是否装 oh-my-zsh（默认不装）；未安装时跳过依赖 oh-my-zsh 的主题/插件/权限步骤；安装了才配置主题、插件、目录属主（root 借用时不报 compinit 警告）。
+- 实现：安装 zsh；询问是否装 oh-my-zsh（默认不装）；未安装时跳过依赖 oh-my-zsh 的主题/插件步骤；安装了才配置主题、插件，并设置 `ZSH_DISABLE_COMPFIX=true`（root 借用时不报 compinit 警告）。
 
 #### 6. 配置 dash/bash
 - 需求：为当前用户启用与 zsh 一致的别名/函数环境（.sh_profile），用于 bash 环境下复用。
@@ -86,7 +86,7 @@ Debian/Ubuntu 系 Linux 新用户环境初始化脚本，通过交互式菜单�
 ## 设计决策备忘（有意为之，修改前请先确认意图）
 
 - **`~/.zshrc`/`~/.bashrc` 中 source 写成 `~${USER}/.sh_profile`**：不依赖 `$HOME`，任何用户（含 root）执行时都明确指向该账号自身路径，便于维护时借用当前账号配置。**勿改为 `~/.sh_profile`**。
-- **安装 oh-my-zsh 后 chown：外层 `root:root`、内层（themes/custom）归当前用户**：`root:root` 是为了 root 借用 zsh 时避免 compinit 属主引用警告，themes/custom 归当前用户才能正常装插件、写自定义配置。此组合是验证过的设计，勿拆散。chown 用户名用 `$(id -un):$(id -gn)` 动态获取，勿写死具体用户名。
+- **安装 oh-my-zsh 后通过 `ZSH_DISABLE_COMPFIX=true` 禁用权限告警**：在 `source $ZSH/oh-my-zsh.sh` 之前插入 `ZSH_DISABLE_COMPFIX=true`，使得 root 等跨用户借用 zsh 配置时跳过 `compinit` 目录属主安全检查，无需再通过 `chown` 修改 `~/.oh-my-zsh` 目录权限。
 - **oh-my-zsh 下载地址用 `ohmyzsh/ohmyzsh`**（分支 `master`）：仓库名已从 `robbyrussell/oh-my-zsh` 迁移，旧地址仅靠 GitHub 重定向存活。
 - **jedi 不通过 `sudo pip install` 安装**：由 jedi-vim 的 git submodule（`git submodule update --init`）自带，避免污染系统 Python。
 - **zmore 用 `more -1000`**：`-number` 等价 `--lines`（每屏行数），但 more 内部上限 32767，之前 `-100000` 会报 `out of range`。

@@ -103,6 +103,7 @@ opt_zsh() {
       str=$str"#ZSH_THEME=zwang-michele\n"
       str=$str"#ZSH_THEME=zwang-dpoggi\n"
       sed -i "s/^ZSH_THEME=.*/$str/" ~/.zshrc
+      sed -i '/^source \$ZSH\/oh-my-zsh.sh/i\# Disable Warning\nZSH_DISABLE_COMPFIX=true' ~/.zshrc
       sed -i '/^source \$ZSH\/oh-my-zsh.sh/i\DISABLE_AUTO_UPDATE="true"' ~/.zshrc
 
       # 自动建议插件
@@ -121,17 +122,8 @@ opt_zsh() {
       else
         echo "Warning: 'plugins=(git)' not found in ~/.zshrc, please enable plugins manually"
       fi
-
-      # disable warning for ~root/.zshrc
-      printf "Set ~/.oh-my-zsh ownership (root:root + user)? (y/No)? "
-      read opt
-      case $opt in
-      y|yes)
-        sudo chown -R root:root ~/.oh-my-zsh
-        sudo chown -R $(id -un):$(id -gn) ~/.oh-my-zsh/themes
-      esac
     else
-      echo "oh-my-zsh not installed, skip themes/plugins/permissions setup"
+      echo "oh-my-zsh not installed, skip themes/plugins setup"
     fi
 }
 
