@@ -3,6 +3,7 @@
 # 防止未定义变量（代码 bug 直接报错退出）；pipefail 让管道失败可被感知
 # 不开 -e：交互菜单下普通出错只提示、不中断
 set -uo pipefail
+cd "$(dirname "$0")" || exit 1
 
 AG='sudo apt-get '
 MAX=30
@@ -84,7 +85,7 @@ opt_zsh() {
     case $opt in
     y|yes)
       ozh="yes"
-      sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)"
+      RUNZSH=no sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)"
     esac
 
     # 纯 zsh 配置，不依赖 oh-my-zsh，始终执行
@@ -167,7 +168,9 @@ do
     3)
       Install 'openssh-client'
       mkdir -p ~/.ssh
+      chmod 700 ~/.ssh
       cp conf/ssh_client.conf ~/.ssh/config
+      chmod 600 ~/.ssh/config
     ;;
     4)
       Install "tmux"
